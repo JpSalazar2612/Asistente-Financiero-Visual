@@ -1,0 +1,55 @@
+item {
+  id: 1
+  name: 'billete_20'
+  display_name: 'Billete de 20 pesos'
+}
+item {
+  id: 2
+  name: 'billete_50'
+  display_name: 'Billete de 50 pesos'
+}
+item {
+  id: 3
+  name: 'billete_100'
+  display_name: 'Billete de 100 pesos'
+}
+item {
+  id: 4
+  name: 'billete_200'
+  display_name: 'Billete de 200 pesos'
+}
+item {
+  id: 5
+  name: 'billete_500'
+  display_name: 'Billete de 500 pesos'
+}
+item {
+  id: 6
+  name: 'billete_1000'
+  display_name: 'Billete de 1,000 pesos'
+}
+item {
+  id: 7
+  name: 'moneda_1'
+  display_name: 'Moneda de 1 peso'
+}
+item {
+  id: 8
+  name: 'moneda_2'
+  display_name: 'Moneda de 2 pesos'
+}
+item {
+  id: 9
+  name: 'moneda_5'
+  display_name: 'Moneda de 5 pesos'
+}
+item {
+  id: 10
+  name: 'moneda_10'
+  display_name: 'Moneda de 10 pesos'
+}
+item {
+  id: 11
+  name: 'moneda_20'
+  display_name: 'Moneda de 20 pesos'
+}

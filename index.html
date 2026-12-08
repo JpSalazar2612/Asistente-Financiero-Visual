@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0F172A" id="meta-theme-color">
+  <meta name="description" content="Asistente Financiero Visual: reconoce billetes y monedas de México en tiempo real con TensorFlow.js y te dice su denominación en voz alta. Todo se procesa en tu dispositivo.">
+  <meta name="application-name" content="Asistente Financiero Visual">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Asistente $">
+  <title>Asistente Financiero Visual · Billetes y monedas de México</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/icons/favicon-48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
+  <link rel="preload" href="./assets/fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./estilos.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+
+  <noscript>
+    <div class="noscript">
+      <strong>JavaScript es necesario.</strong> Actívalo para usar el reconocimiento de billetes y monedas.
+    </div>
+  </noscript>
+
+  <!-- Sprite de iconos: SVG en línea, sin dependencias externas ni emojis. -->
+  <svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-camera" viewBox="0 0 24 24">
+      <path d="M14.5 4h-5L7.5 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3.5L14.5 4Z"/>
+      <circle cx="12" cy="13" r="3.5"/>
+    </symbol>
+    <symbol id="icon-camera-off" viewBox="0 0 24 24">
+      <path d="M10.7 5.6 12 4h2.5L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-1"/>
+      <path d="M3 8.5A2 2 0 0 1 4 7h3l1.5-3H11"/>
+      <path d="M3 3l18 18"/>
+      <path d="M7.5 11.2A3.5 3.5 0 0 0 12 16.5c.9 0 1.8-.4 2.4-1"/>
+      <path d="M17.8 13.8A3.5 3.5 0 0 0 12.2 9"/>
+    </symbol>
+    <symbol id="icon-stop" viewBox="0 0 24 24">
+      <rect x="5" y="5" width="14" height="14" rx="2"/>
+    </symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24">
+      <path d="M8 5.5v13l10-6.5-10-6.5Z"/>
+    </symbol>
+    <symbol id="icon-volume" viewBox="0 0 24 24">
+      <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/>
+      <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+      <path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+    </symbol>
+    <symbol id="icon-volume-off" viewBox="0 0 24 24">
+      <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/>
+      <path d="m16 9 5 6m0-6-5 6"/>
+    </symbol>
+    <symbol id="icon-repeat" viewBox="0 0 24 24">
+      <path d="m17 2 4 4-4 4"/>
+      <path d="M3 11V9a3 3 0 0 1 3-3h15"/>
+      <path d="m7 22-4-4 4-4"/>
+      <path d="M21 13v2a3 3 0 0 1-3 3H3"/>
+    </symbol>
+    <symbol id="icon-reset" viewBox="0 0 24 24">
+      <path d="M3 12a9 9 0 1 0 3-6.7"/>
+      <path d="M3 4v5h5"/>
+    </symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24">
+      <path d="M4 7h10M18 7h2M4 17h2M10 17h10"/>
+      <circle cx="16" cy="7" r="2.5"/>
+      <circle cx="8" cy="17" r="2.5"/>
+    </symbol>
+    <symbol id="icon-contrast" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 3v18"/>
+      <path d="M12 3a9 9 0 0 1 0 18"/>
+    </symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24">
+      <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/>
+    </symbol>
+    <symbol id="icon-monitor" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="12" rx="2"/>
+      <path d="M8 20h8M12 16v4"/>
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24">
+      <path d="m4 12.5 5 5L20 6.5"/>
+    </symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24">
+      <path d="M10.3 4.2 2.6 17.5A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.5L13.7 4.2a2 2 0 0 0-3.4 0Z"/>
+      <path d="M12 9v4M12 17h.01"/>
+    </symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 11v5M12 8h.01"/>
+    </symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24">
+      <path d="m6 6 12 12M18 6 6 18"/>
+    </symbol>
+    <symbol id="icon-chevron-down" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6"/>
+    </symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24">
+      <path d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6l-7-3Z"/>
+      <path d="m9 12 2 2 4-4"/>
+    </symbol>
+    <symbol id="icon-wifi-off" viewBox="0 0 24 24">
+      <path d="m2 2 20 20"/>
+      <path d="M8.5 8.5A11 11 0 0 1 21 9"/>
+      <path d="M5 12.5A11 11 0 0 1 6.5 12"/>
+      <path d="M8.5 16a6 6 0 0 1 7 0"/>
+      <path d="M12 20h.01"/>
+      <path d="M3 9a16 16 0 0 1 3-2"/>
+    </symbol>
+    <symbol id="icon-vibrate" viewBox="0 0 24 24">
+      <rect x="7" y="4" width="10" height="16" rx="2"/>
+      <path d="M3 9v6M21 9v6"/>
+    </symbol>
+    <symbol id="icon-text-size" viewBox="0 0 24 24">
+      <path d="M4 7V5h11v2M9.5 5v14M7 19h5M15 12v-1.5h7V12M18.5 10.5V19M16.5 19h4"/>
+    </symbol>
+    <symbol id="icon-keyboard" viewBox="0 0 24 24">
+      <rect x="2" y="6" width="20" height="12" rx="2"/>
+      <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/>
+    </symbol>
+    <symbol id="icon-coin" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <circle cx="12" cy="12" r="5.5"/>
+      <path d="M12 9.5v5M10.5 11h3M10.5 13h3"/>
+    </symbol>
+    <symbol id="icon-bill" viewBox="0 0 24 24">
+      <rect x="2" y="6" width="20" height="12" rx="2"/>
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M6 9h.01M18 15h.01"/>
+    </symbol>
+    <symbol id="icon-switch-camera" viewBox="0 0 24 24">
+      <path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-4"/>
+      <path d="m8 21-3-3 3-3"/>
+      <path d="M5 18h9"/>
+      <circle cx="13" cy="12" r="3"/>
+    </symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24">
+      <path d="M12 3v12"/>
+      <path d="m7 10 5 5 5-5"/>
+      <path d="M4 19h16"/>
+    </symbol>
+    <symbol id="icon-arrow-right" viewBox="0 0 24 24">
+      <path d="M4 12h16M14 6l6 6-6 6"/>
+    </symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24">
+      <path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v5M14 11v5"/>
+    </symbol>
+    <symbol id="icon-headphones" viewBox="0 0 24 24">
+      <path d="M4 14v-2a8 8 0 0 1 16 0v2"/>
+      <rect x="2" y="14" width="4" height="6" rx="1.5"/>
+      <rect x="18" y="14" width="4" height="6" rx="1.5"/>
+    </symbol>
+    <symbol id="icon-maximize" viewBox="0 0 24 24">
+      <path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>
+    </symbol>
+    <symbol id="icon-sparkle" viewBox="0 0 24 24">
+      <path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/>
+      <path d="M19 16.5 19.8 19l2.2.8-2.2.7L19 23l-.8-2.5-2.2-.7 2.2-.8.8-2.5Z"/>
+    </symbol>
+  </svg>
+
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="#inicio" aria-label="Asistente Financiero Visual. Billetes y monedas de México. Ir al inicio">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" focusable="false">
+            <rect x="3" y="12" width="27" height="19" rx="3" fill="#F8FAFC" stroke="#F5C542" stroke-width="2.5"/>
+            <circle cx="16.5" cy="21.5" r="4.5" fill="none" stroke="#1E3A8A" stroke-width="2"/>
+            <path d="M9 25.5c3-1.5 5.5-1.5 8 0" fill="none" stroke="#1E3A8A" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="35" cy="33" r="9" fill="#F5C542" stroke="#0F172A" stroke-width="2"/>
+            <text x="35" y="37.2" text-anchor="middle" font-family="Lexend, Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#0F172A">$</text>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">Asistente Financiero Visual</span>
+          <span class="brand__tag">Billetes y monedas de México</span>
+        </span>
+      </a>
+      <nav class="header-nav" aria-label="Acciones rápidas">
+        <button id="btn-install" class="header-button" type="button" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>
+          <span>Instalar app</span>
+        </button>
+        <button id="btn-contrast-quick" class="header-button" type="button" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="#icon-contrast"/></svg>
+          <span>Alto contraste</span>
+        </button>
+        <a class="header-button" href="#ajustes">
+          <svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg>
+          <span>Ajustes</span>
+        </a>
+      </nav>
+    </header>
+
+    <main id="contenido">
+      <!-- Bienvenida / hero -->
+      <section id="inicio" class="hero" aria-labelledby="hero-title">
+        <div class="hero__content">
+          <p class="eyebrow eyebrow--light"><span class="dot dot--gold" aria-hidden="true"></span> IA local · Privacidad primero</p>
+          <h1 id="hero-title">Escucha el valor de tu dinero.</h1>
+          <p class="hero__lead">Apunta la cámara a un billete o moneda de México. La app reconoce la denominación y te la dice en voz alta, sin enviar tus imágenes a internet.</p>
+          <div class="hero__actions">
+            <button class="button button--accent button--xl" type="button" data-action="toggle-camera">
+              <svg class="icon when-stopped" aria-hidden="true"><use href="#icon-camera"/></svg>
+              <svg class="icon when-running" aria-hidden="true"><use href="#icon-stop"/></svg>
+              <span class="when-stopped">Iniciar cámara y voz</span>
+              <span class="when-running">Detener cámara</span>
+            </button>
+            <button class="button button--outline-light button--xl" type="button" data-action="demo">
+              <svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg>
+              Probar demostración
+            </button>
+          </div>
+          <ul class="hero__assurances">
+            <li><svg class="icon" aria-hidden="true"><use href="#icon-shield"/></svg><span>Todo se procesa en tu dispositivo</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#icon-wifi-off"/></svg><span>Funciona sin internet después de la primera carga</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#icon-volume"/></svg><span>Voz en español de México y vibración</span></li>
+          </ul>
+        </div>
+        <div class="hero__visual" aria-hidden="true">
+          <div class="preview-card">
+            <div class="preview-card__top">
+              <span class="badge badge--gold">Vista previa</span>
+              <span class="preview-card__live"><span class="dot dot--gold"></span> Escuchando</span>
+            </div>
+            <p class="preview-card__label">Detectado ahora</p>
+            <p class="preview-card__amount">$100</p>
+            <p class="preview-card__name">Billete de cien pesos</p>
+            <div class="preview-card__meter"><span></span></div>
+            <div class="preview-card__foot"><span>Confianza 96%</span><span>Billete</span></div>
+          </div>
+          <div class="hero__ring" aria-hidden="true"></div>
+          <div class="hero__ring hero__ring--small" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- Avisos globales -->
+      <section class="notices" aria-label="Avisos y estado de la aplicación">
+        <div id="app-alert" class="alert" role="alert" tabindex="-1" hidden>
+          <div class="alert__icon" aria-hidden="true"><svg class="icon"><use id="app-alert-icon" href="#icon-alert"/></svg></div>
+          <div class="alert__body">
+            <h2 id="app-alert-title" tabindex="-1">Aviso</h2>
+            <p id="app-alert-message"></p>
+          </div>
+          <div id="app-alert-actions" class="alert__actions"></div>
+          <button id="btn-alert-close" class="alert__close" type="button" aria-label="Cerrar aviso">
+            <svg class="icon" aria-hidden="true"><use href="#icon-x"/></svg>
+          </button>
+        </div>
+
+        <div id="demo-banner" class="demo-banner" hidden>
+          <span class="badge badge--demo">DEMO</span>
+          <p id="demo-banner-text">Modo demostración. Se muestra una escena simulada; las detecciones no son reales.</p>
+          <button id="btn-demo-exit" class="button button--small button--outline" type="button">Usar cámara real</button>
+        </div>
+
+        <p id="offline-banner" class="offline-banner" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#icon-wifi-off"/></svg>
+          Sin conexión. La app sigue funcionando con los recursos guardados.
+        </p>
+
+        <div id="update-banner" class="update-banner" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>
+          <span>Hay una nueva versión disponible.</span>
+          <button id="btn-update" class="button button--small button--primary" type="button">Actualizar</button>
+        </div>
+      </section>
+
+      <!-- Escáner y resultados -->
+      <div class="workspace">
+        <article id="camara" class="panel camera-panel" aria-labelledby="camera-title">
+          <header class="panel__head">
+            <div>
+              <div class="panel__title-row">
+                <h2 id="camera-title" tabindex="-1">Cámara</h2>
+                <span id="camera-status-badge" class="badge badge--neutral" data-state="off">Apagada</span>
+              </div>
+              <p id="camera-hint" class="panel__hint" data-tone="neutral">Coloca el billete o la moneda dentro del marco y mantén el teléfono estable.</p>
+            </div>
+            <button id="btn-switch-camera" class="button button--icon" type="button" aria-label="Cambiar de cámara" title="Cambiar de cámara" disabled>
+              <svg class="icon" aria-hidden="true"><use href="#icon-switch-camera"/></svg>
+            </button>
+          </header>
+
+          <div id="camera-frame" class="camera-frame">
+            <video id="video" class="camera-video" playsinline muted autoplay aria-label="Vista en vivo de la cámara. Los resultados se muestran en la tarjeta de resultados."></video>
+            <canvas id="overlay" class="camera-overlay" aria-hidden="true"></canvas>
+
+            <div class="camera-chips" aria-hidden="true">
+              <span class="chip chip--dark"><span id="chip-source-dot" class="dot dot--live"></span><span id="chip-source-text">Cámara</span></span>
+              <span id="chip-mode" class="chip chip--dark">Individual</span>
+            </div>
+
+            <div class="camera-guide" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            <div id="scanline" class="scanline" aria-hidden="true"></div>
+
+            <div id="camera-placeholder" class="camera-placeholder">
+              <div class="camera-placeholder__icon" aria-hidden="true"><svg class="icon"><use href="#icon-camera-off"/></svg></div>
+              <p id="camera-placeholder-text">La cámara está apagada.</p>
+              <button class="button button--primary" type="button" data-action="toggle-camera">
+                <svg class="icon" aria-hidden="true"><use href="#icon-camera"/></svg>
+                Encender cámara
+              </button>
+              <p class="camera-placeholder__hint">¿Sin cámara disponible? <button class="link-button" type="button" data-action="demo">Probar la escena simulada</button>.</p>
+            </div>
+          </div>
+
+          <footer class="camera-meta">
+            <dl class="status-list">
+              <div class="status-item" data-state="idle">
+                <dt>Modelo</dt>
+                <dd id="status-model">En espera</dd>
+              </div>
+              <div class="status-item" data-state="idle">
+                <dt>FPS</dt>
+                <dd id="status-fps">—</dd>
+              </div>
+              <div class="status-item" data-state="idle">
+                <dt>Inferencia</dt>
+                <dd id="status-latency">—</dd>
+              </div>
+              <div class="status-item" data-state="idle">
+                <dt>Cámara</dt>
+                <dd id="status-camera">Apagada</dd>
+              </div>
+            </dl>
+          </footer>
+        </article>
+
+        <article id="resultados" class="panel results-panel" aria-labelledby="results-title">
+          <header class="panel__head">
+            <div>
+              <div class="panel__title-row">
+                <h2 id="results-title">Resultado</h2>
+                <span id="results-mode-badge" class="badge badge--blue">Individual</span>
+              </div>
+              <p class="panel__hint">La tarjeta se actualiza cuando una detección se mantiene estable.</p>
+            </div>
+          </header>
+
+          <div id="result-empty" class="result-empty">
+            <div class="result-empty__icon" aria-hidden="true"><svg class="icon"><use href="#icon-coin"/></svg></div>
+            <p><strong>Aún no hay una lectura estable.</strong></p>
+            <p>Cuando detecte un billete o moneda, aquí verás la denominación y su confianza.</p>
+          </div>
+
+          <div id="result-content" class="result-content" hidden>
+            <p id="result-kicker" class="result-kicker">Detectado ahora</p>
+            <div class="result-main">
+              <span id="result-icon" class="result-icon" aria-hidden="true"><svg class="icon"><use href="#icon-bill"/></svg></span>
+              <div>
+                <p id="result-amount" class="result-amount">$100</p>
+                <p id="result-name" class="result-name">Billete de cien pesos</p>
+              </div>
+            </div>
+            <div class="confidence">
+              <div class="confidence__head"><span>Confianza</span><strong id="result-confidence">0%</strong></div>
+              <div id="result-confidence-meter" class="meter" role="progressbar" aria-label="Confianza de la detección" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <span id="result-confidence-bar"></span>
+              </div>
+            </div>
+            <p id="result-type" class="result-type">Billete</p>
+          </div>
+
+          <div id="total-card" class="total-card" hidden>
+            <p class="total-card__label">Total en escena</p>
+            <p id="total-amount" class="total-card__amount">$0</p>
+            <p id="total-detail" class="total-card__detail">0 objetos estables</p>
+          </div>
+
+          <section class="tracks" aria-labelledby="tracks-title">
+            <div class="tracks__head">
+              <h3 id="tracks-title">Objetos en escena</h3>
+              <span id="tracks-count" class="badge badge--neutral">0</span>
+            </div>
+            <ul id="track-list" class="track-list"></ul>
+            <p id="track-empty" class="tracks__empty">Los objetos estables aparecerán aquí. La misma pieza no se cuenta dos veces.</p>
+          </section>
+
+          <section class="last-announcement" aria-labelledby="last-title">
+            <div class="last-announcement__head">
+              <h3 id="last-title">Último anuncio</h3>
+              <button id="btn-repeat" class="button button--small button--outline" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#icon-repeat"/></svg>
+                Repetir
+              </button>
+            </div>
+            <p id="result-last-announcement">Todavía no hay anuncios. Inicia la cámara para comenzar.</p>
+          </section>
+        </article>
+      </div>
+
+      <!-- Controles principales -->
+      <section class="controls panel" aria-labelledby="controls-title">
+        <header class="panel__head">
+          <div>
+            <div class="panel__title-row">
+              <h2 id="controls-title">Controles principales</h2>
+              <span class="badge badge--blue">Siempre a la mano</span>
+            </div>
+            <p class="panel__hint">Puedes usar estos botones con teclado, lector de pantalla o toque.</p>
+          </div>
+        </header>
+        <div class="controls__grid">
+          <button class="button button--primary button--xl" type="button" data-action="toggle-camera">
+            <svg class="icon when-stopped" aria-hidden="true"><use href="#icon-camera"/></svg>
+            <svg class="icon when-running" aria-hidden="true"><use href="#icon-stop"/></svg>
+            <span class="when-stopped">Iniciar cámara y voz</span>
+            <span class="when-running">Detener cámara</span>
+          </button>
+
+          <fieldset class="segmented" aria-describedby="mode-description">
+            <legend class="segmented__legend">Modo de lectura</legend>
+            <div class="segmented__group">
+              <button id="mode-individual" class="segmented__button" type="button" data-mode="individual" aria-pressed="true">
+                <svg class="icon" aria-hidden="true"><use href="#icon-bill"/></svg>
+                <span>Individual</span>
+              </button>
+              <button id="mode-sum" class="segmented__button" type="button" data-mode="sum" aria-pressed="false">
+                <svg class="icon" aria-hidden="true"><use href="#icon-coin"/></svg>
+                <span>Suma</span>
+              </button>
+            </div>
+          </fieldset>
+
+          <button class="button button--outline button--lg" type="button" data-action="repeat">
+            <svg class="icon" aria-hidden="true"><use href="#icon-repeat"/></svg>
+            Repetir anuncio
+          </button>
+
+          <button id="btn-reset" class="button button--outline button--lg" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#icon-reset"/></svg>
+            <span id="btn-reset-label">Reiniciar lectura</span>
+          </button>
+
+          <button id="btn-instructions" class="button button--outline button--lg" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#icon-headphones"/></svg>
+            Escuchar instrucciones
+          </button>
+        </div>
+        <p id="mode-description" class="controls__hint">Modo individual: anuncia cada billete o moneda estable. Cambia a suma para escuchar el total que hay en escena.</p>
+      </section>
+
+      <!-- Ajustes -->
+      <section id="ajustes" class="settings" aria-labelledby="settings-title">
+        <header class="section-head">
+          <p class="eyebrow">Accesibilidad</p>
+          <h2 id="settings-title">Ajustes a tu manera</h2>
+          <p>Elige cómo quieres ver y escuchar la aplicación. Los cambios se guardan en este dispositivo.</p>
+        </header>
+
+        <div class="settings-grid">
+          <section class="settings-card" aria-labelledby="appearance-title">
+            <h3 id="appearance-title"><svg class="icon" aria-hidden="true"><use href="#icon-contrast"/></svg> Apariencia</h3>
+            <fieldset class="control-group">
+              <legend>Tema de la interfaz</legend>
+              <div class="theme-options">
+                <button class="theme-option" type="button" data-theme-choice="auto" aria-pressed="true">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-monitor"/></svg>
+                  Automático
+                </button>
+                <button class="theme-option" type="button" data-theme-choice="light" aria-pressed="false">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-sun"/></svg>
+                  Claro
+                </button>
+                <button class="theme-option" type="button" data-theme-choice="dark" aria-pressed="false">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-moon"/></svg>
+                  Oscuro
+                </button>
+                <button class="theme-option" type="button" data-theme-choice="contrast" aria-pressed="false">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-contrast"/></svg>
+                  Alto contraste
+                </button>
+              </div>
+            </fieldset>
+            <div class="setting-row">
+              <div>
+                <label for="toggle-large-text">Texto grande</label>
+                <p id="large-text-help" class="field-note">Aumenta el tamaño de toda la interfaz sin romper el diseño.</p>
+              </div>
+              <label class="switch">
+                <input id="toggle-large-text" type="checkbox" role="switch" aria-describedby="large-text-help">
+                <span class="switch__track" aria-hidden="true"></span>
+              </label>
+            </div>
+          </section>
+
+          <section class="settings-card" aria-labelledby="voice-settings-title">
+            <h3 id="voice-settings-title"><svg class="icon" aria-hidden="true"><use href="#icon-volume"/></svg> Voz y vibración</h3>
+            <div class="setting-row">
+              <div>
+                <label for="toggle-voice">Voz de la app</label>
+                <p id="voice-toggle-help" class="field-note">Anuncios hablados en español de México. Desactívala si usas TalkBack o VoiceOver y prefieres una sola voz.</p>
+              </div>
+              <label class="switch">
+                <input id="toggle-voice" type="checkbox" role="switch" aria-describedby="voice-toggle-help" checked>
+                <span class="switch__track" aria-hidden="true"></span>
+              </label>
+            </div>
+            <div class="setting-field">
+              <label for="select-voice">Voz en español</label>
+              <select id="select-voice">
+                <option value="">Voz automática (es-MX)</option>
+              </select>
+              <p id="voice-support-note" class="field-note">Se prioriza una voz de México (es-MX).</p>
+            </div>
+            <div class="setting-field">
+              <label for="input-volume">Volumen <output id="output-volume" for="input-volume">90%</output></label>
+              <input id="input-volume" type="range" min="0" max="1" step="0.05" value="0.9">
+            </div>
+            <div class="setting-field">
+              <label for="input-rate">Velocidad de la voz <output id="output-rate" for="input-rate">0.95×</output></label>
+              <input id="input-rate" type="range" min="0.6" max="1.5" step="0.05" value="0.95">
+            </div>
+            <div class="setting-row">
+              <div>
+                <label for="toggle-vibration">Vibración</label>
+                <p id="vibration-help" class="field-note">Vibra en alertas críticas y detecciones estables, si el dispositivo lo permite.</p>
+              </div>
+              <label class="switch">
+                <input id="toggle-vibration" type="checkbox" role="switch" aria-describedby="vibration-help" checked>
+                <span class="switch__track" aria-hidden="true"></span>
+              </label>
+            </div>
+            <button id="btn-test-voice" class="button button--outline" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg>
+              Probar voz
+            </button>
+          </section>
+
+          <section class="settings-card" aria-labelledby="detection-settings-title">
+            <h3 id="detection-settings-title"><svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg> Detección</h3>
+            <details class="advanced">
+              <summary>Opciones avanzadas de detección</summary>
+              <div class="setting-field">
+                <label for="input-confidence">Umbral de confianza <output id="output-confidence" for="input-confidence">55%</output></label>
+                <input id="input-confidence" type="range" min="0.30" max="0.90" step="0.05" value="0.55">
+              </div>
+              <div class="setting-field">
+                <label for="input-stabilization">Estabilización <output id="output-stabilization" for="input-stabilization">5 fotogramas</output></label>
+                <input id="input-stabilization" type="range" min="3" max="10" step="1" value="5">
+              </div>
+              <div class="setting-field">
+                <label for="input-cooldown">Espera entre anuncios <output id="output-cooldown" for="input-cooldown">7 s</output></label>
+                <input id="input-cooldown" type="range" min="3" max="15" step="1" value="7">
+              </div>
+            </details>
+            <p class="field-note">Un umbral más alto reduce falsos positivos, pero tarda más en anunciar. La estabilización exige varios fotogramas seguidos antes de hablar.</p>
+            <button class="button button--outline" type="button" data-action="demo">
+              <svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg>
+              Probar escena simulada
+            </button>
+          </section>
+
+          <section class="settings-card" aria-labelledby="privacy-title">
+            <h3 id="privacy-title"><svg class="icon" aria-hidden="true"><use href="#icon-shield"/></svg> Privacidad y datos</h3>
+            <ul class="check-list">
+              <li>Las imágenes se procesan en tu dispositivo y no se suben a ningún servidor.</li>
+              <li>Los ajustes se guardan solo en este navegador, en el almacenamiento local.</li>
+              <li>El modelo y la app se guardan en caché para funcionar sin internet después de la primera carga.</li>
+            </ul>
+            <button id="btn-reset-settings" class="button button--danger-outline" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#icon-trash"/></svg>
+              Restablecer ajustes
+            </button>
+          </section>
+        </div>
+      </section>
+
+      <!-- Guía -->
+      <section id="instrucciones" class="instructions" aria-labelledby="instructions-title">
+        <header class="section-head">
+          <p class="eyebrow">Guía rápida</p>
+          <h2 id="instructions-title">Así funciona</h2>
+          <p>Tres pasos para escuchar el valor de un billete o una moneda.</p>
+        </header>
+        <ol class="steps">
+          <li>
+            <span class="step-num" aria-hidden="true">1</span>
+            <div><h3>Activa la cámara</h3><p>Permite el acceso cuando el navegador lo solicite. En el celular se prefiere la cámara trasera.</p></div>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">2</span>
+            <div><h3>Apunta y espera</h3><p>Coloca una sola pieza dentro del marco, a unos 20 o 30 centímetros, con buena luz y sin reflejos.</p></div>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">3</span>
+            <div><h3>Escucha y confirma</h3><p>La app espera varios fotogramas estables antes de hablar. Usa Repetir si necesitas volver a escuchar.</p></div>
+          </li>
+        </ol>
+
+        <div class="help-grid">
+          <section class="help-card" aria-labelledby="tips-title">
+            <h3 id="tips-title">Consejos para una buena lectura</h3>
+            <ul class="check-list">
+              <li>Ilumina el billete de frente; evita sombras y reflejos directos.</li>
+              <li>Mantén la pieza completa dentro del marco y el teléfono estable.</li>
+              <li>Para billetes doblados o arrugados, alísalos un poco antes de escanear.</li>
+              <li>Separa las piezas si quieres contar varias en el modo suma.</li>
+            </ul>
+          </section>
+          <section class="help-card" aria-labelledby="shortcuts-title">
+            <h3 id="shortcuts-title">Atajos de teclado</h3>
+            <dl class="shortcuts">
+              <div><dt><kbd>Alt</kbd> + <kbd>C</kbd></dt><dd>Iniciar o detener la cámara</dd></div>
+              <div><dt><kbd>Alt</kbd> + <kbd>M</kbd></dt><dd>Cambiar entre modo individual y suma</dd></div>
+              <div><dt><kbd>Alt</kbd> + <kbd>R</kbd></dt><dd>Repetir el último anuncio</dd></div>
+              <div><dt><kbd>Alt</kbd> + <kbd>S</kbd></dt><dd>Reiniciar la suma</dd></div>
+            </dl>
+          </section>
+          <section class="help-card" aria-labelledby="screen-reader-help-title">
+            <h3 id="screen-reader-help-title">Lectores de pantalla</h3>
+            <p>Todos los botones tienen nombre accesible, los estados se anuncian con regiones en vivo y el foco es visible. Funciona con TalkBack en Android y VoiceOver en iPhone.</p>
+            <p>Si escuchas dos voces, desactiva «Voz de la app» en Ajustes. Los resultados seguirán llegando al lector de pantalla.</p>
+          </section>
+        </div>
+      </section>
+
+      <aside class="safety-note" aria-labelledby="safety-title">
+        <div class="safety-note__icon" aria-hidden="true"><svg class="icon"><use href="#icon-alert"/></svg></div>
+        <div>
+          <h2 id="safety-title">Importante</h2>
+          <p>Esta aplicación es un apoyo y un prototipo académico. No sustituye la verificación de un cajero, un banco o una persona de confianza. Realiza las pruebas en entornos controlados y evita llevar dinero real de alto valor en espacios públicos concurridos.</p>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-brand">
+        <span class="brand__mark brand__mark--small" aria-hidden="true">
+          <svg viewBox="0 0 48 48" focusable="false">
+            <rect x="3" y="12" width="27" height="19" rx="3" fill="#F8FAFC" stroke="#F5C542" stroke-width="2.5"/>
+            <circle cx="16.5" cy="21.5" r="4.5" fill="none" stroke="#1E3A8A" stroke-width="2"/>
+            <circle cx="35" cy="33" r="9" fill="#F5C542" stroke="#0F172A" stroke-width="2"/>
+            <text x="35" y="37.2" text-anchor="middle" font-family="Lexend, Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#0F172A">$</text>
+          </svg>
+        </span>
+        <p><strong>Asistente Financiero Visual</strong><br>Autonomía y seguridad para reconocer tu dinero.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Enlaces del proyecto">
+        <a href="./README.md">Documentación</a>
+        <a href="./TESTING.md">Pruebas</a>
+        <a href="#instrucciones">Ayuda</a>
+        <a href="#ajustes">Ajustes</a>
+      </nav>
+      <p class="footer-meta">TensorFlow.js · <span id="app-version">v1.0.0</span> · Hecho para México</p>
+    </footer>
+  </div>
+
+  <!-- Regiones en vivo: equivalentes textuales de todos los anuncios de voz. -->
+  <div id="live-polite" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <div id="live-assertive" class="sr-only" role="alert" aria-atomic="true"></div>
+
+  <script>
+    (() => {
+      if (location.protocol !== 'file:') return;
+      const alert = document.getElementById('app-alert');
+      const title = document.getElementById('app-alert-title');
+      const message = document.getElementById('app-alert-message');
+      if (!alert || !title || !message) return;
+      alert.hidden = false;
+      alert.dataset.tone = 'error';
+      title.textContent = 'Abre la app desde un servidor local';
+      message.textContent = 'Esta aplicación usa módulos de JavaScript y un service worker, por lo que el navegador bloquea su funcionamiento al abrir index.html directamente. Sirve la carpeta con un servidor local, por ejemplo "python -m http.server 8000", y abre http://localhost:8000/.';
+      const close = document.getElementById('btn-alert-close');
+      if (close) close.addEventListener('click', () => { alert.hidden = true; });
+      title.focus({ preventScroll: true });
+    })();
+  </script>
+  <script type="module" src="./escripts.js"></script>
+</body>
+</html>

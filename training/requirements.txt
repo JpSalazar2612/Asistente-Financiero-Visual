@@ -1,0 +1,23 @@
+# Entorno de entrenamiento del Asistente Financiero Visual.
+#
+# TensorFlow Object Detection API dejó de actualizarse y depende de
+# tf.estimator, eliminado en TensorFlow 2.16. Usa Python 3.10 o 3.11.
+# En Colab, selecciona el tiempo de ejecución de respaldo si el actual usa
+# Python 3.12 o superior.
+#
+#   python -m venv .venv
+#   .venv\Scripts\activate
+#   pip install -r training/requirements.txt
+#
+# La API TFOD se instala aparte desde tensorflow/models (ver training/README.md).
+
+tensorflow==2.15.1
+tensorflowjs==4.22.0
+numpy>=1.23,<2
+protobuf>=3.20.3,<4
+Pillow>=9.5,<11
+lxml>=4.9
+matplotlib>=3.7
+pycocotools>=2.0.7
+Cython>=0.29.36
+contextlib2>=21.6.0

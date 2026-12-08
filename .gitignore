@@ -1,0 +1,26 @@
+# Entornos virtuales y dependencias
+.venv*
+venv/
+__pycache__/
+*.pyc
+
+# Dataset y pesos grandes (no subir al repo; son del usuario)
+training/dataset/
+training/classifier/dataset/
+training/classifier/artifacts/
+training/classifier/train.log
+training/classifier/manifest.json
+
+# macOS
+.DS_Store
+*.DS_Store
+
+# Builds de Xcode / app
+build/
+*.app
+DerivedData/
+.xcworkspace/
+xcuserdata/
+
+# Logs
+*.log
